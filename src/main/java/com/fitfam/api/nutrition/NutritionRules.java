@@ -59,6 +59,23 @@ public final class NutritionRules {
 	/** ... and fat reaches this share of the minimum */
 	public static final double MIN_FAT_SHARE = 0.95;
 
+	/** what the pantry needs before a menu can be generated */
+	public static final int NEEDED_PROTEIN = 2;
+	public static final int NEEDED_CARB = 1;
+	public static final int NEEDED_PRODUCE = 1;
+	public static final int NEEDED_FAT = 1;
+	public static final int SUGGESTIONS = 5;
+
+	/** share of the day's energy per meal */
+	public static double[] mealShares(int meals) {
+		return switch (meals) {
+			case 3 -> new double[] { 0.30, 0.40, 0.30 };
+			case 4 -> new double[] { 0.25, 0.35, 0.15, 0.25 };
+			case 5 -> new double[] { 0.22, 0.10, 0.33, 0.12, 0.23 };
+			default -> throw new IllegalArgumentException("meals per day must be 3 to 5");
+		};
+	}
+
 	private NutritionRules() {
 	}
 }

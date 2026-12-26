@@ -41,4 +41,7 @@ public interface ChatModel {
 	/** A single short completion with no tools (used for conversation titles). */
 	Reply complete(String systemPrompt, String userText, int maxOutputTokens);
 
+	/** A single completion whose text is JSON following {@code schema} (a JSON Schema object). */
+	Reply completeJson(String systemPrompt, String userText, JsonNode schema, int maxOutputTokens);
+
 }

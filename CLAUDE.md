@@ -79,7 +79,8 @@ may exist in a private `../CLAUDE.md` outside this repo; never copy it here.
 
 ## Nutrition estimates (package `com.fitfam.api.nutrition`, in progress)
 - Migration V13 (`foods`, `food_aliases`, `food_measures`, per-user nutrition tables, consent kind `nutrition`, `pg_trgm`). Catalog rows come from a local, gitignored import, never from a migration.
-- Java so far, no endpoints: `NutritionRules` (every number), `TargetCalculator` (daily energy and macros; no targets under 18; never below resting energy or the fixed floor), `GramSolver` (sets the grams of given ingredients within per-food limits, rounds to steps, recomputes totals, reports why a target cannot be reached).
+- Endpoints under `/me/nutrition` (`NutritionController` -> `NutritionService` -> `NutritionStore`): overview, consent, profile, foods search and request, pantry and free-text parse (matched in Java, not by the model), generate, latest, swap one meal, remove a food (no model call), favorites. Admins only by default (`NUTRITION_ADMINS_ONLY`, also `NUTRITION_ENABLED`, `NUTRITION_DAILY_MENUS`). The model (`ChatModel.completeJson`) only picks dishes from the allowed food ids; `Dishes` validates them (one retry). Allergy, diet and energy-floor rules are never relaxed.
+- Calculation: `NutritionRules` (every number), `TargetCalculator` (daily energy and macros; no targets under 18; never below resting energy or the fixed floor), `GramSolver` (sets the grams of given ingredients within per-food limits, rounds to steps, recomputes totals, reports why a target cannot be reached).
 
 ## Config (env vars; locally from the gitignored `.env`)
 `DB_URL`, `DB_USER`, `DB_PASSWORD`, `GOOGLE_CLIENT_ID`, `JWT_SECRET` (>= 32 bytes), `GEMINI_API_KEY` + `GEMINI_MODEL` (Fitbot; without them Fitbot reports itself unavailable and the app hides it), optional `FITBOT_*` (see above), `COOKIE_SECURE` (`false` for local
@@ -90,7 +91,7 @@ logs and `/db-local/`.
 ## Commands
 - Run: `./mvnw -Djava.version=17 spring-boot:run` (PowerShell: `.\mvnw.cmd ...`); check `curl localhost:8081/health`.
   Drop `-Djava.version=17` once JDK 21 is installed (this machine has only JDK 17; the code needs nothing newer).
-- Test: `./mvnw -Djava.version=17 test` (137 tests; mocks only, no real DB, Google or AI provider needed).
+- Test: `./mvnw -Djava.version=17 test` (151 tests; mocks only, no real DB, Google or AI provider needed).
 
 ## Deployment (Render free plan)
 - Render builds from GitHub using `Dockerfile` + `render.yaml` (Blueprint: free plan, Frankfurt, `/health`). The image
@@ -126,3 +127,6 @@ logs and `/db-local/`.
 
 ## Before pushing
 Scan the commits for real secret values and business details. Do not push without being asked.
+
+## Testing against a throwaway database
+An in-memory Postgres (PGlite with its socket server) can stand in for the real one: apply the migration files to it directly and start the app with `SPRING_FLYWAY_ENABLED=false` and a pool size of 1 (Flyway itself deadlocks on it). Start the app from a folder without `.env`.

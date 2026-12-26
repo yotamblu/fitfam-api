@@ -137,6 +137,20 @@ public class GeminiChatModel implements ChatModel {
 	public Reply complete(String systemPrompt, String userText, int maxOutputTokens) {
 		ObjectNode body = baseBody(systemPrompt, maxOutputTokens, 0.2);
 		body.putArray("contents").add(textContent("user", userText));
+		return single(body);
+	}
+
+	@Override
+	public Reply completeJson(String systemPrompt, String userText, JsonNode schema, int maxOutputTokens) {
+		ObjectNode body = baseBody(systemPrompt, maxOutputTokens, 0.7);
+		ObjectNode generation = (ObjectNode) body.get("generationConfig");
+		generation.put("responseMimeType", "application/json");
+		generation.set("responseJsonSchema", schema);
+		body.putArray("contents").add(textContent("user", userText));
+		return single(body);
+	}
+
+	private Reply single(ObjectNode body) {
 		JsonNode response = post(body);
 		StringBuilder text = new StringBuilder();
 		for (JsonNode part : response.path("candidates").path(0).path("content").path("parts")) {

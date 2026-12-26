@@ -176,6 +176,24 @@ public class ConsentService {
 				select t.title, m.role, m.content, m.created_at::text as created_at
 				from chat_messages m join chat_threads t on t.id = m.thread_id
 				where m.user_id = ? order by t.created_at, m.created_at""", userId));
+		out.put("nutritionProfile", jdbc.queryForList("""
+				select sex, age, height_cm, weight_kg, activity, diet, kosher, allergens::text as allergens, goal,
+				       meals_per_day, declared_at::text as declared_at, updated_at::text as updated_at
+				from nutrition_profiles where user_id = ?""", userId));
+		out.put("pantry", jdbc.queryForList("""
+				select f.name_he as food, p.added_at::text as added_at
+				from pantry_items p join foods f on f.id = p.food_id where p.user_id = ? order by f.name_he""", userId));
+		out.put("dislikedFoods", jdbc.queryForList("""
+				select f.name_he as food from food_dislikes d join foods f on f.id = d.food_id
+				where d.user_id = ? order by f.name_he""", userId));
+		out.put("menus", jdbc.queryForList("""
+				select p.created_at::text as created_at, p.goal, p.favorite, m.position as meal, m.title_he as title,
+				       i.name_he as food, i.grams, i.kcal, i.protein
+				from meal_plans p join meals m on m.plan_id = p.id join meal_items i on i.meal_id = m.id
+				where p.user_id = ? order by p.created_at, m.position, i.position""", userId));
+		out.put("foodRequests", jdbc.queryForList("""
+				select name, created_at::text as created_at from food_requests where user_id = ? order by created_at""",
+				userId));
 		return out;
 	}
 
