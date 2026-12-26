@@ -78,7 +78,8 @@ may exist in a private `../CLAUDE.md` outside this repo; never copy it here.
   MockMvc test sees 403. Access is denied either way.
 
 ## Nutrition estimates (package `com.fitfam.api.nutrition`, in progress)
-- Pure Java so far, no endpoints or tables: `NutritionRules` (every number), `TargetCalculator` (daily energy and macros; no targets under 18; never below resting energy or the fixed floor), `GramSolver` (sets the grams of given ingredients within per-food limits, rounds to steps, recomputes totals, reports why a target cannot be reached).
+- Migration V13 (`foods`, `food_aliases`, `food_measures`, per-user nutrition tables, consent kind `nutrition`, `pg_trgm`). Catalog rows come from a local, gitignored import, never from a migration.
+- Java so far, no endpoints: `NutritionRules` (every number), `TargetCalculator` (daily energy and macros; no targets under 18; never below resting energy or the fixed floor), `GramSolver` (sets the grams of given ingredients within per-food limits, rounds to steps, recomputes totals, reports why a target cannot be reached).
 
 ## Config (env vars; locally from the gitignored `.env`)
 `DB_URL`, `DB_USER`, `DB_PASSWORD`, `GOOGLE_CLIENT_ID`, `JWT_SECRET` (>= 32 bytes), `GEMINI_API_KEY` + `GEMINI_MODEL` (Fitbot; without them Fitbot reports itself unavailable and the app hides it), optional `FITBOT_*` (see above), `COOKIE_SECURE` (`false` for local
