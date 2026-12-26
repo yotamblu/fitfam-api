@@ -77,6 +77,9 @@ may exist in a private `../CLAUDE.md` outside this repo; never copy it here.
 - Known quirk: live, a logged-in non-admin on `/admin/**` receives 401, not 403 (error dispatch loses the session); the
   MockMvc test sees 403. Access is denied either way.
 
+## Nutrition estimates (package `com.fitfam.api.nutrition`, in progress)
+- Pure Java so far, no endpoints or tables: `NutritionRules` (every number), `TargetCalculator` (daily energy and macros; no targets under 18; never below resting energy or the fixed floor), `GramSolver` (sets the grams of given ingredients within per-food limits, rounds to steps, recomputes totals, reports why a target cannot be reached).
+
 ## Config (env vars; locally from the gitignored `.env`)
 `DB_URL`, `DB_USER`, `DB_PASSWORD`, `GOOGLE_CLIENT_ID`, `JWT_SECRET` (>= 32 bytes), `GEMINI_API_KEY` + `GEMINI_MODEL` (Fitbot; without them Fitbot reports itself unavailable and the app hides it), optional `FITBOT_*` (see above), `COOKIE_SECURE` (`false` for local
 http), `CORS_ALLOWED_ORIGINS` (default `http://localhost:3000,http://localhost:3001`), `PORT` (default 8081).
@@ -86,7 +89,7 @@ logs and `/db-local/`.
 ## Commands
 - Run: `./mvnw -Djava.version=17 spring-boot:run` (PowerShell: `.\mvnw.cmd ...`); check `curl localhost:8081/health`.
   Drop `-Djava.version=17` once JDK 21 is installed (this machine has only JDK 17; the code needs nothing newer).
-- Test: `./mvnw -Djava.version=17 test` (124 tests; mocks only, no real DB, Google or AI provider needed).
+- Test: `./mvnw -Djava.version=17 test` (137 tests; mocks only, no real DB, Google or AI provider needed).
 
 ## Deployment (Render free plan)
 - Render builds from GitHub using `Dockerfile` + `render.yaml` (Blueprint: free plan, Frankfurt, `/health`). The image
