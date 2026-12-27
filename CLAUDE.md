@@ -77,9 +77,9 @@ may exist in a private `../CLAUDE.md` outside this repo; never copy it here.
 - Known quirk: live, a logged-in non-admin on `/admin/**` receives 401, not 403 (error dispatch loses the session); the
   MockMvc test sees 403. Access is denied either way.
 
-## Nutrition estimates (package `com.fitfam.api.nutrition`, in progress)
+## Nutrition estimates (package `com.fitfam.api.nutrition`)
 - Migration V13 (`foods`, `food_aliases`, `food_measures`, per-user nutrition tables, consent kind `nutrition`, `pg_trgm`). Catalog rows come from a local, gitignored import, never from a migration.
-- Endpoints under `/me/nutrition` (`NutritionController` -> `NutritionService` -> `NutritionStore`): overview, consent, profile, foods search and request, pantry and free-text parse (matched in Java, not by the model), generate, latest, swap one meal, remove a food (no model call), favorites. Admins only by default (`NUTRITION_ADMINS_ONLY`, also `NUTRITION_ENABLED`, `NUTRITION_DAILY_MENUS`). The model (`ChatModel.completeJson`) only picks dishes from the allowed food ids; `Dishes` validates them (one retry). Allergy, diet and energy-floor rules are never relaxed.
+- Endpoints under `/me/nutrition` (`NutritionController` -> `NutritionService` -> `NutritionStore`): overview, consent, profile, foods search and request, pantry and free-text parse (matched in Java, not by the model), generate, latest, swap one meal, remove a food (no model call), favorites, dislikes (`GET/PUT /me/nutrition/dislikes`); `PUT /pantry` also takes `excludedBasics`. Fitbot's prompt points menu questions to the app's tab only for users who can open it. Admins only by default (`NUTRITION_ADMINS_ONLY`, also `NUTRITION_ENABLED`, `NUTRITION_DAILY_MENUS`). The model (`ChatModel.completeJson`) only picks dishes from the allowed food ids; `Dishes` validates them (one retry). Allergy, diet and energy-floor rules are never relaxed.
 - Calculation: `NutritionRules` (every number), `TargetCalculator` (daily energy and macros; no targets under 18; never below resting energy or the fixed floor), `GramSolver` (sets the grams of given ingredients within per-food limits, rounds to steps, recomputes totals, reports why a target cannot be reached).
 
 ## Config (env vars; locally from the gitignored `.env`)
@@ -91,7 +91,7 @@ logs and `/db-local/`.
 ## Commands
 - Run: `./mvnw -Djava.version=17 spring-boot:run` (PowerShell: `.\mvnw.cmd ...`); check `curl localhost:8081/health`.
   Drop `-Djava.version=17` once JDK 21 is installed (this machine has only JDK 17; the code needs nothing newer).
-- Test: `./mvnw -Djava.version=17 test` (151 tests; mocks only, no real DB, Google or AI provider needed).
+- Test: `./mvnw -Djava.version=17 test` (152 tests; mocks only, no real DB, Google or AI provider needed).
 
 ## Deployment (Render free plan)
 - Render builds from GitHub using `Dockerfile` + `render.yaml` (Blueprint: free plan, Frankfurt, `/health`). The image

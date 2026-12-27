@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import com.fitfam.api.auth.AuthenticatedUser;
 import com.fitfam.api.legal.ConsentService;
+import com.fitfam.api.nutrition.NutritionService;
 import com.fitfam.api.web.ApiException;
 
 import jakarta.validation.constraints.NotBlank;
@@ -72,13 +73,14 @@ public class FitbotService {
 	private final FitbotTools tools;
 	private final KnowledgeService knowledge;
 	private final ConsentService consents;
+	private final NutritionService nutrition;
 	private final boolean enabled;
 	private final boolean adminsOnly;
 	private final int dailyLimit;
 	private final int retentionDays;
 
 	public FitbotService(JdbcTemplate jdbc, ObjectMapper mapper, ChatModel model, FitbotTools tools,
-			KnowledgeService knowledge, ConsentService consents,
+			KnowledgeService knowledge, ConsentService consents, NutritionService nutrition,
 			@Value("${app.fitbot.enabled:true}") boolean enabled,
 			@Value("${app.fitbot.admins-only:true}") boolean adminsOnly,
 			@Value("${app.fitbot.daily-messages:30}") int dailyLimit,
@@ -89,6 +91,7 @@ public class FitbotService {
 		this.tools = tools;
 		this.knowledge = knowledge;
 		this.consents = consents;
+		this.nutrition = nutrition;
 		this.enabled = enabled;
 		this.adminsOnly = adminsOnly;
 		this.dailyLimit = dailyLimit;
@@ -325,6 +328,9 @@ public class FitbotService {
 			context.append("שם פרטי: ").append(first).append('\n');
 		}
 		context.append(session.run("get_my_progress", mapper.createObjectNode()).path("text").stringValue());
+		if (nutrition.available(user)) {
+			extra = (extra == null || extra.isBlank() ? "" : extra + "\n\n") + FitbotPrompts.MENU_TAB_POINTER;
+		}
 		return FitbotPrompts.system(knowledge.listEnabled(), context.toString(), extra);
 	}
 

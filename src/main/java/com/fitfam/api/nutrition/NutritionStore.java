@@ -158,6 +158,19 @@ public class NutritionStore {
 		jdbc.update("delete from food_dislikes where user_id = ? and food_id = ?", userId, foodId);
 	}
 
+	@Transactional
+	public void replaceDislikes(UUID userId, Set<Long> foodIds) {
+		jdbc.update("delete from food_dislikes where user_id = ?", userId);
+		for (Long id : foodIds) {
+			jdbc.update("insert into food_dislikes (user_id, food_id) values (?, ?)", userId, id);
+		}
+	}
+
+	public void saveExcludedBasics(UUID userId, List<Long> foodIds) {
+		jdbc.update("update nutrition_profiles set excluded_basics = ?::bigint[], updated_at = now() where user_id = ?",
+				literal(foodIds), userId);
+	}
+
 	public void addFoodRequest(UUID userId, String name) {
 		jdbc.update("""
 				insert into food_requests (user_id, name)

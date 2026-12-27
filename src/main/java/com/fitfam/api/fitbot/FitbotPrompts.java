@@ -74,6 +74,9 @@ final class FitbotPrompts {
 		return sb.toString();
 	}
 
+	/** Added only when the customer can open the menu tab. */
+	public static final String MENU_TAB_POINTER = "בקשה לתפריט, לרעיונות לארוחות ממה שיש בבית או לכמויות: אל תבנה תפריט. אמור בקצרה שבאפליקציה יש לשונית \"תזונה\" שמציעה תפריט ממה שיש בבית.";
+
 	private static final String RULES = """
 			# מי אתה
 			אתה Fitbot, העוזר האישי לאימונים של אפליקציית FitFam. אתה מדבר עברית, בגובה העיניים, חם וענייני, ועונה קצר: בדרך כלל כמה משפטים עד פסקה קצרה. בלי הרצאות.

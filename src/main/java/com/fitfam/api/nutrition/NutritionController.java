@@ -26,7 +26,10 @@ public class NutritionController {
 	public record ConsentRequest(String version) {
 	}
 
-	public record PantryRequest(List<Long> foodIds) {
+	public record PantryRequest(List<Long> foodIds, List<Long> excludedBasics) {
+	}
+
+	public record DislikesRequest(List<Long> foodIds) {
 	}
 
 	public record TextRequest(String text) {
@@ -84,7 +87,18 @@ public class NutritionController {
 	@PutMapping("/pantry")
 	public NutritionService.PantryDto savePantry(@AuthenticationPrincipal AuthenticatedUser user,
 			@RequestBody PantryRequest request) {
-		return nutrition.savePantry(user, request.foodIds());
+		return nutrition.savePantry(user, request.foodIds(), request.excludedBasics());
+	}
+
+	@GetMapping("/dislikes")
+	public List<NutritionService.FoodDto> dislikes(@AuthenticationPrincipal AuthenticatedUser user) {
+		return nutrition.dislikes(user);
+	}
+
+	@PutMapping("/dislikes")
+	public List<NutritionService.FoodDto> saveDislikes(@AuthenticationPrincipal AuthenticatedUser user,
+			@RequestBody DislikesRequest request) {
+		return nutrition.saveDislikes(user, request.foodIds());
 	}
 
 	@PostMapping("/pantry/parse")

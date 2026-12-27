@@ -147,12 +147,24 @@ public final class Dishes {
 			}
 			for (String term : HebrewText.terms(other)) {
 				// a word that also describes one of the meal's own foods ("oil", "white") is not a foreign food
-				if (ownTerms.stream().noneMatch(t -> t.contains(term)) && HebrewText.contains(normalized, term)) {
+				if (ownTerms.stream().noneMatch(t -> t.contains(term)) && HebrewText.contains(normalized, term)
+						&& !wordingOfOwn(term, other, own)) {
 					found.add(term);
 					break;
 				}
 			}
 		}
 		return found;
+	}
+
+	/**
+	 * "hard-boiled eggs" in a meal that has eggs is the same food in other words. Only when the other entry carries no
+	 * allergen and no kosher type that the meal's own food does not (soy milk is not a wording of milk).
+	 */
+	private static boolean wordingOfOwn(String term, Food other, List<Food> own) {
+		return own.stream()
+				.anyMatch(o -> o.kosherType().equals(other.kosherType()) && o.allergens().containsAll(other.allergens())
+						&& o.allergens().containsAll(other.mayContain())
+						&& HebrewText.terms(o).stream().anyMatch(t -> HebrewText.contains(term, t)));
 	}
 }

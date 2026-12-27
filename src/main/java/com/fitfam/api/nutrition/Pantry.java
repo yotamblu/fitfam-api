@@ -68,10 +68,22 @@ public final class Pantry {
 	/** A few common foods of a group that suit the customer and are not in the pantry yet. */
 	public static List<Food> suggestions(String group, List<Food> catalog, List<Food> allowed, Restrictions r) {
 		// catalog order is the curated order: the everyday foods of each group come first
-		return catalog.stream()
-				.filter(f -> group.equals(f.group()) && !allowed.contains(f) && !r.disliked().contains(f.id())
-						&& !f.basic() && suits(f, r))
-				.limit(SUGGESTIONS)
-				.toList();
+		List<Food> picked = new ArrayList<>();
+		for (Food food : catalog) {
+			if (picked.size() < SUGGESTIONS && group.equals(food.group()) && !allowed.contains(food)
+					&& !r.disliked().contains(food.id()) && !food.basic() && suits(food, r)
+					&& picked.stream().noneMatch(p -> sameThing(p.name(), food.name()))
+					&& allowed.stream().noneMatch(p -> sameThing(p.name(), food.name()))) {
+				picked.add(food);
+			}
+		}
+		return List.copyOf(picked);
+	}
+
+	/** "egg" and "hard-boiled egg", or a cut raw and cooked, are one suggestion, not two. */
+	private static boolean sameThing(String a, String b) {
+		String x = a.replaceAll("\\s*\\(.*", "") + " ";
+		String y = b.replaceAll("\\s*\\(.*", "") + " ";
+		return x.startsWith(y) || y.startsWith(x);
 	}
 }

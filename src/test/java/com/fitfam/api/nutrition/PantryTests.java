@@ -55,6 +55,16 @@ class PantryTests {
 	}
 
 	@Test
+	void anotherWordingOfAMealsOwnFoodIsNotAForeignFood() {
+		Food boiled = food(30, "ביצה קשה", "P", "parve", 155, 13, 11, 1, Set.of("egg"), "ביצים קשות");
+		Food soyMilk = food(31, "חלב סויה", "P", "parve", 40, 3, 2, 2, Set.of("soy"));
+		Food milk = food(32, "חלב", "P", "dairy", 50, 3, 2, 5, Set.of("milk"));
+		List<Food> catalog = List.of(EGG, boiled, milk, soyMilk);
+		assertThat(Dishes.foreignFoods("קוצצים ביצים קשות", List.of(EGG), catalog)).isEmpty();
+		assertThat(Dishes.foreignFoods("מוסיפים חלב סויה", List.of(milk), catalog)).containsExactly("חלב סויה");
+	}
+
+	@Test
 	void freeTextIsMatchedAndUnknownWordsAreShown() {
 		var parsed = PantryTextParser.parse("יש לי ביצים, קוטג׳, אורז ועגבניות. וגם שוקו", ALL);
 		assertThat(parsed.matches()).containsExactlyInAnyOrder(EGG, COTTAGE, RICE, TOMATO);

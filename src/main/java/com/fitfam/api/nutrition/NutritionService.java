@@ -213,7 +213,7 @@ public class NutritionService {
 		return pantryDto(user.id(), profile, store.catalog());
 	}
 
-	public PantryDto savePantry(AuthenticatedUser user, List<Long> foodIds) {
+	public PantryDto savePantry(AuthenticatedUser user, List<Long> foodIds, List<Long> excludedBasics) {
 		Profile profile = requireProfile(user);
 		List<Food> catalog = store.catalog();
 		Map<Long, Food> byId = byId(catalog);
@@ -223,6 +223,11 @@ public class NutritionService {
 		Set<Long> ids = foodIds.stream().filter(id -> !byId.get(id).basic())
 				.collect(Collectors.toCollection(LinkedHashSet::new));
 		store.replacePantry(user.id(), ids);
+		if (excludedBasics != null) {
+			store.saveExcludedBasics(user.id(), excludedBasics.stream()
+					.filter(id -> id != null && byId.containsKey(id) && byId.get(id).basic()).distinct().toList());
+			profile = requireProfile(user);
+		}
 		return pantryDto(user.id(), profile, catalog);
 	}
 
@@ -236,6 +241,22 @@ public class NutritionService {
 		return new ParseResult(
 				parsed.matches().stream().filter(f -> Pantry.suits(f, r)).map(NutritionService::dto).toList(),
 				parsed.unmatched());
+	}
+
+	public List<FoodDto> dislikes(AuthenticatedUser user) {
+		requireProfile(user);
+		Set<Long> ids = store.dislikes(user.id());
+		return store.catalog().stream().filter(f -> ids.contains(f.id())).map(NutritionService::dto).toList();
+	}
+
+	public List<FoodDto> saveDislikes(AuthenticatedUser user, List<Long> foodIds) {
+		requireProfile(user);
+		Map<Long, Food> byId = byId(store.catalog());
+		if (foodIds == null || foodIds.size() > 150 || !byId.keySet().containsAll(foodIds)) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request");
+		}
+		store.replaceDislikes(user.id(), new LinkedHashSet<>(foodIds));
+		return dislikes(user);
 	}
 
 	public void requestFood(AuthenticatedUser user, String name) {
@@ -463,6 +484,7 @@ public class NutritionService {
 			}
 			else {
 				log.info("Nutrition: model answer rejected ({} problems)", result.errors().size());
+				log.debug("Nutrition: rejected because {}", result.errors());
 				request += "\nThe last answer was rejected:\n- " + String.join("\n- ", result.errors());
 			}
 		}
