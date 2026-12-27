@@ -298,6 +298,10 @@ The data model is not designed yet.
 - [ ] First deploy to Render
 - [ ] AI features (server-side only)
 
+## Menu suggestions
+
+`/me/nutrition` suggests a day of meals from ingredients the user has. Amounts are computed by this service; the AI model only picks dishes. Off for non-admins unless `NUTRITION_ADMINS_ONLY=false`; also `NUTRITION_ENABLED`, `NUTRITION_DAILY_MENUS`. The food catalog is imported separately. Nutrient values are based on the Israeli Ministry of Health "Tzameret" database (data.gov.il).
+
 ## Git workflow
 
 - Default branch: `main`.
